@@ -1,166 +1,114 @@
-/* src/styles/login.css */
+/* login.css */
 
-/* Fade-in animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Light Background for the whole page */
+/* Full page background */
 body {
-  margin: 0;
-  padding: 0;
-  font-family: 'Poppins', 'Segoe UI', sans-serif;
-  background: linear-gradient(120deg, #f0f4f8, #dbeafe);
-  height: 100vh;
-}
-
-/* Container card */
-.login-container {
-  max-width: 450px ;
-  max-height: 450px;
-  margin: 100px auto;
-  padding: 40px 30px;
-  border-radius: 20px;
-  background: white;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
-  animation: fadeIn 0.8s ease forwards;
-  transition: transform 0.3s ease;
-  padding-right: 55px;
-}
-
-
-.login-container:hover {
-  transform: translateY(-5px);
-}
-
-.login-container h2 {
-  text-align: center;
-  margin-bottom: 30px;
-  font-size: 28px;
-  color: #2c3e50;
-  font-weight: 600;
-}
-
-/* Form styling */
-.login-container form {
+  background: #075e54;
   display: flex;
-  flex-direction: column;
-  gap: 18px;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* Floating labels setup */
+/* Login container */
+.login-container {
+  width: 360px;
+  padding: 40px 30px;
+  background: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  position: relative;
+}
+
+/* Heading */
+.login-container h2 {
+  color: #075e54;
+  margin-bottom: 30px;
+  font-weight: 600;
+  font-size: 28px;
+}
+
+/* Input group */
 .input-group {
   position: relative;
+  margin-bottom: 25px;
 }
 
 .input-group input {
   width: 100%;
-  padding: 12px 14px;
-  font-size: 15px;
+  padding: 14px 12px;
   border: 1px solid #ccc;
-  border-radius: 12px;
+  border-radius: 8px;
   outline: none;
-  background: none;
-  transition: all 0.2s ease;
+  font-size: 16px;
+  transition: 0.3s;
+}
+
+.input-group input:focus {
+  border-color: #25d366;
 }
 
 .input-group label {
   position: absolute;
-  top: 12px;
-  left: 14px;
-  background: white;
-  color: #aaa;
-  font-size: 14px;
-  padding: 0 5px;
-  transition: 0.2s ease;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #999;
+  font-size: 16px;
   pointer-events: none;
+  transition: 0.3s;
 }
 
-/* Floating effect when focused or filled */
 .input-group input:focus + label,
 .input-group input:not(:placeholder-shown) + label {
-  top: -8px;
-  left: 12px;
-  color: #007bff;
+  top: -10px;
+  left: 10px;
   font-size: 12px;
-  font-weight: 500;
+  color: #25d366;
+  background: #fff;
+  padding: 0 5px;
 }
 
-/* Button style */
-.login-container button {
-  padding: 12px;
-  background: linear-gradient(135deg, #007bff, #0056b3);
-  color: white;
+/* Login button */
+button {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #25d366, #128c7e);
   border: none;
-  border-radius: 12px;
-  font-size: 16px;
-  font-weight: 500;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 18px;
   cursor: pointer;
-  transition: background 0.3s ease;
+  transition: 0.3s;
 }
 
-.login-container button:hover {
-  background: linear-gradient(135deg, #0056b3, #003c82);
+button:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
 }
 
-/* Error Message */
-.login-container .error {
-  color: #e74c3c;
-  text-align: center;
+/* Error message */
+.error {
+  color: #e53935;
+  margin-top: 10px;
   font-size: 14px;
-  margin-top: 5px;
 }
 
-/* Link & Text */
+/* Register link */
 .login-container p {
-  text-align: center;
-  font-size: 14px;
   margin-top: 20px;
-  color: #666;
+  font-size: 14px;
+  color: #555;
 }
 
 .login-container a {
-  color: #007bff;
-  font-weight: 500;
+  color: #25d366;
   text-decoration: none;
+  font-weight: 500;
 }
 
 .login-container a:hover {
   text-decoration: underline;
-}
-
-/* Dark mode support (optional toggle-ready) */
-body.dark-mode {
-  background: #121212;
-}
-
-body.dark-mode .login-container {
-  background: #1e1e1e;
-  color: #fff;
-}
-
-body.dark-mode .input-group input {
-  background: #2c2c2c;
-  color: #fff;
-  border: 1px solid #444;
-}
-
-body.dark-mode .input-group label {
-  background: #1e1e1e;
-  color: #ccc;
-}
-
-body.dark-mode .login-container button {
-  background: linear-gradient(135deg, #3a8dff, #2758a5);
-}
-
-body.dark-mode .login-container button:hover {
-  background: linear-gradient(135deg, #2758a5, #163c80);
 }

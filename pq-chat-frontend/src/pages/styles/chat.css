@@ -226,7 +226,7 @@ body, html {
   color: var(--text-main);
   font-weight: 500;
   outline: none;
-  margin-right: 1rem;
+  margin-right: 0.8rem;
   transition: border-color .15s, background .13s;
 }
 .chat-form input:focus, .chat-form input:focus-visible {
@@ -240,7 +240,7 @@ body, html {
   opacity: .93;
 }
 .chat-form button {
-  padding: .76rem 1.05rem;
+  padding: 0.76rem 1.2rem;
   background: var(--accent-fade);
   color: #d1e1ff;
   border: none;
@@ -250,6 +250,9 @@ body, html {
   font-size: 1.03rem;
   box-shadow: 0 1px 5px #3a72c410;
   transition: background .12s, color .12s;
+  width: auto;       /* fix button width */
+  min-width: 60px;   /* optional: minimum size */
+  flex-shrink: 0;
 }
 .chat-form button:hover, .chat-form button:focus {
   background: var(--accent);
