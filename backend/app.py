@@ -1,4 +1,4 @@
-# app.py (updated for plaintext chat display)
+# app.py (fixed schema consistency for React frontend)
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager, create_access_token
@@ -9,7 +9,7 @@ from datetime import datetime
 import base64
 import os
 
-# PQ crypto helpers (Kyber KEM + AES-GCM)
+# PQ crypto helpers
 from pq_crypto import generate_kem_keypair, encapsulate, decapsulate, derive_aes_key, aes_encrypt, aes_decrypt
 
 app = Flask(__name__)
@@ -29,45 +29,37 @@ messages_collection = db["messages"]
 # -------------------- Auth --------------------
 @app.route("/api/register", methods=["POST"])
 def register():
-    try:
-        data = request.get_json()
-        username = data.get("username")
-        password = data.get("password")
-        if not username or not password:
-            return jsonify({"error": "Username and password required"}), 400
-        if users_collection.find_one({"username": username}):
-            return jsonify({"error": "User already exists"}), 400
+    data = request.get_json()
+    username = data.get("username")
+    password = data.get("password")
+    if not username or not password:
+        return jsonify({"error": "Username and password required"}), 400
+    if users_collection.find_one({"username": username}):
+        return jsonify({"error": "User already exists"}), 400
 
-        hashed_pw = generate_password_hash(password)
-        pk_bytes, sk_bytes = generate_kem_keypair()
-        pk_b64 = base64.b64encode(pk_bytes).decode("ascii")
-        sk_b64 = base64.b64encode(sk_bytes).decode("ascii")
+    hashed_pw = generate_password_hash(password)
+    pk_bytes, sk_bytes = generate_kem_keypair()
+    pk_b64 = base64.b64encode(pk_bytes).decode("ascii")
+    sk_b64 = base64.b64encode(sk_bytes).decode("ascii")
 
-        users_collection.insert_one({
-            "username": username,
-            "password": hashed_pw,
-            "kyber_public_key": pk_b64,
-            "kyber_private_key": sk_b64
-        })
-        return jsonify({"message": "User registered successfully"}), 201
-    except Exception as e:
-        print("Register error:", e)
-        return jsonify({"error": "Server error during registration"}), 500
+    users_collection.insert_one({
+        "username": username,
+        "password": hashed_pw,
+        "kyber_public_key": pk_b64,
+        "kyber_private_key": sk_b64
+    })
+    return jsonify({"message": "User registered successfully"}), 201
 
 @app.route("/api/login", methods=["POST"])
 def login():
-    try:
-        data = request.get_json()
-        username = data.get("username")
-        password = data.get("password")
-        user = users_collection.find_one({"username": username})
-        if not user or not check_password_hash(user["password"], password):
-            return jsonify({"error": "Invalid username or password"}), 401
-        token = str(create_access_token(identity=username))
-        return jsonify({"username": username, "token": token}), 200
-    except Exception as e:
-        print("Login error:", e)
-        return jsonify({"error": "Server error during login"}), 500
+    data = request.get_json()
+    username = data.get("username")
+    password = data.get("password")
+    user = users_collection.find_one({"username": username})
+    if not user or not check_password_hash(user["password"], password):
+        return jsonify({"error": "Invalid username or password"}), 401
+    token = str(create_access_token(identity=username))
+    return jsonify({"username": username, "token": token}), 200
 
 # -------------------- Rooms --------------------
 @app.route("/rooms", methods=["GET"])
@@ -107,7 +99,7 @@ def delete_room():
 @app.route("/messages", methods=["GET"])
 def get_messages():
     room = request.args.get("room")
-    username = request.args.get("username")  # optional
+    username = request.args.get("username")
     if not room:
         return jsonify({"error": "Room required"}), 400
 
@@ -120,14 +112,12 @@ def get_messages():
 
     for m in messages_collection.find({"room": room}):
         doc = {
-            "id": str(m.get("_id")),
+            "username": m.get("sender", "Unknown"),
             "room": m.get("room"),
-            "sender": m.get("sender"),
             "timestamp": m.get("timestamp"),
-            "encrypted": m.get("encrypted", False)
         }
 
-        # Room-encrypted messages -> decrypt using room key
+        # Room-encrypted messages
         if m.get("encrypted") and m.get("room_ciphertext"):
             try:
                 room_rec = rooms_collection.find_one({"name": room})
@@ -160,7 +150,8 @@ def get_messages():
                 doc["text"] = "[encrypted message]"
 
         else:
-            doc["text"] = m.get("text", "")
+            doc["text"] = "[encrypted]"
+
         msgs.append(doc)
 
     return jsonify({"messages": msgs}), 200
@@ -171,7 +162,11 @@ def on_join(data):
     username = data.get("username")
     room = data.get("room")
     join_room(room)
-    emit("message", {"username": "System", "text": f"{username} has joined.", "timestamp": datetime.utcnow().isoformat()}, room=room)
+    emit("message", {
+        "username": "System",
+        "text": f"{username} has joined.",
+        "timestamp": datetime.utcnow().isoformat()
+    }, room=room)
 
 @socketio.on("send_message")
 def handle_message(data):
@@ -191,52 +186,40 @@ def handle_message(data):
         if not recipient_user or "kyber_public_key" not in recipient_user:
             emit("error", {"error": "Recipient public key not found"})
             return
-        try:
-            pk_bytes = base64.b64decode(recipient_user["kyber_public_key"])
-            kem_ct, ss = encapsulate(pk_bytes)
-            aes_key = derive_aes_key(ss)
-            enc = aes_encrypt(aes_key, text.encode("utf-8"))
-            messages_collection.insert_one({
-                "sender": username,
-                "room": room,
-                "recipient": recipient,
-                "kem_ciphertext": base64.b64encode(kem_ct).decode("ascii"),
-                "aes_nonce": base64.b64encode(enc["nonce"]).decode("ascii"),
-                "aes_ciphertext": base64.b64encode(enc["ciphertext"]).decode("ascii"),
-                "timestamp": timestamp,
-                "encrypted": True
-            })
-            # Send plaintext to recipient in chat
-            emit("message", {"username": username, "text": text, "timestamp": timestamp}, room=room)
-        except Exception as e:
-            print("Encryption error:", e)
-            emit("error", {"error": "Encryption failed"})
+        pk_bytes = base64.b64decode(recipient_user["kyber_public_key"])
+        kem_ct, ss = encapsulate(pk_bytes)
+        aes_key = derive_aes_key(ss)
+        enc = aes_encrypt(aes_key, text.encode("utf-8"))
+        messages_collection.insert_one({
+            "sender": username,
+            "room": room,
+            "recipient": recipient,
+            "kem_ciphertext": base64.b64encode(kem_ct).decode("ascii"),
+            "aes_nonce": base64.b64encode(enc["nonce"]).decode("ascii"),
+            "aes_ciphertext": base64.b64encode(enc["ciphertext"]).decode("ascii"),
+            "timestamp": timestamp,
+            "encrypted": True
+        })
+        emit("message", {"username": username, "text": text, "timestamp": timestamp}, room=room)
         return
 
     # Room-encrypted message
     room_doc = rooms_collection.find_one({"name": room})
     if room_doc and "room_key" in room_doc:
-        try:
-            room_key = base64.b64decode(room_doc["room_key"])
-            enc = aes_encrypt(room_key, text.encode("utf-8"))
-            messages_collection.insert_one({
-                "sender": username,
-                "room": room,
-                "room_nonce": base64.b64encode(enc["nonce"]).decode("ascii"),
-                "room_ciphertext": base64.b64encode(enc["ciphertext"]).decode("ascii"),
-                "timestamp": timestamp,
-                "encrypted": True
-            })
-            # Send plaintext for chat display
-            emit("message", {"username": username, "text": text, "timestamp": timestamp}, room=room)
-        except Exception as e:
-            print("Room encryption error:", e)
-            emit("error", {"error": "Room encryption failed"})
+        room_key = base64.b64decode(room_doc["room_key"])
+        enc = aes_encrypt(room_key, text.encode("utf-8"))
+        messages_collection.insert_one({
+            "sender": username,
+            "room": room,
+            "room_nonce": base64.b64encode(enc["nonce"]).decode("ascii"),
+            "room_ciphertext": base64.b64encode(enc["ciphertext"]).decode("ascii"),
+            "timestamp": timestamp,
+            "encrypted": True
+        })
+        emit("message", {"username": username, "text": text, "timestamp": timestamp}, room=room)
         return
 
-    # fallback: plaintext
-    messages_collection.insert_one({"username": username, "room": room, "text": text, "timestamp": timestamp, "encrypted": False})
-    emit("message", {"username": username, "text": text, "timestamp": timestamp}, room=room)
+    emit("error", {"error": "Room has no encryption key"})
 
 if __name__ == "__main__":
     print("Starting Flask-SocketIO server on http://localhost:5000")
