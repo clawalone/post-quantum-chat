@@ -35,6 +35,7 @@ body, html {
   overflow: hidden;
 }
 
+/* Sidebar */
 .sidebar {
   width: 300px;
   background: var(--sidebar-bg);
@@ -56,7 +57,9 @@ body, html {
   letter-spacing: -.04em;
   border-bottom: 1px solid #22262e;
   box-shadow: 0 1.5px 12px 0 #21395c1c;
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .sidebar-content {
@@ -65,28 +68,52 @@ body, html {
   padding: 1rem 1.1rem 1rem 1.1rem;
 }
 
+/* Room items */
 .room-item {
-  padding: 12px 15px;
-  border-radius: var(--radius-pill);
-  margin: 5.2px 0;
-  font-weight: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  margin: 4px 0;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-soft);
-  font-size: 1rem;
-  transition: background var(--transition), color var(--transition);
-  border: 1.4px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 500;
   cursor: pointer;
+  transition: background var(--transition), color var(--transition);
 }
-.room-item:hover, .room-item:focus {
+
+.room-item:hover {
   background: var(--accent-fade);
   color: var(--accent);
 }
+
 .room-item.active {
   background: var(--accent-fade);
   color: #fff;
-  border-color: var(--accent);
+  border-left: 3px solid var(--accent);
 }
 
+/* Delete dustbin icon */
+.room-item .delete-room {
+  font-size: 14px;
+  color: #d11a2a;
+  margin-left: 10px;
+  cursor: pointer;
+  visibility: hidden; /* hidden until hover */
+  transition: color var(--transition);
+}
+
+.room-item:hover .delete-room {
+  visibility: visible;
+}
+
+.room-item .delete-room:hover {
+  color: #ff4444;
+}
+
+/* Sidebar footer */
 .sidebar-footer {
   padding: 1.0rem 1.3rem;
   border-top: 1px solid #232940;
@@ -119,6 +146,7 @@ body, html {
   background: #4c233d;
 }
 
+/* Chat main */
 .chat-main {
   flex: 1;
   display: flex;
@@ -164,6 +192,7 @@ body, html {
   background: #294166;
 }
 
+/* Chat messages */
 .chat-message {
   margin: 0.55rem 0;
   padding: .73rem 1.07rem;
@@ -209,6 +238,7 @@ body, html {
   letter-spacing: .01em;
 }
 
+/* Chat form */
 .chat-form {
   display: flex;
   align-items: center;
@@ -233,7 +263,6 @@ body, html {
   border-color: var(--accent);
   background: #242d38;
 }
-
 .chat-form input::placeholder {
   color: #8494ad;
   font-weight: 400;
@@ -250,8 +279,8 @@ body, html {
   font-size: 1.03rem;
   box-shadow: 0 1px 5px #3a72c410;
   transition: background .12s, color .12s;
-  width: auto;       /* fix button width */
-  min-width: 60px;   /* optional: minimum size */
+  width: auto;
+  min-width: 60px;
   flex-shrink: 0;
 }
 .chat-form button:hover, .chat-form button:focus {
@@ -262,22 +291,4 @@ body, html {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1.5px;
-}
-
-.room-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 5px 10px;
-    cursor: pointer;
-}
-
-.room-item .delete-room {
-    color: red;
-    margin-left: 10px;
-    cursor: pointer;
-}
-
-.room-item .delete-room:hover {
-    color: darkred;
 }
